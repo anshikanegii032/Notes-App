@@ -1,0 +1,91 @@
+<html>
+    <head>
+        <title> NOTES APP</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta charset="UTF-8">
+        <link rel="stylesheet" href="notes.css">
+    </head>
+    <body>
+        <div class="container">
+            <h1>NOTES APP</h1>
+            <div class="input-area">
+                <input id="searchInput" type="search" placeholder="Search notes...">
+                <textarea id="noteInput" placeholder="Write Your Note here...." maxlength="1000"></textarea>
+                <div class="input-row">
+                  <button id="addBtn">Add Note</button>
+                  <button id="clearAllBtn" class="danger">Clear All</button>
+                  <span id="charCount">0</span>
+                </div>
+            </div>
+            <div id="notesContainer"></div>
+        </div>
+        <script>
+            const addBtn = document.getElementById("addBtn");
+            const noteInput = document.getElementById("noteInput");
+            const notesContainer = document.getElementById("notesContainer");
+            const searchInput = document.getElementById("searchInput");
+            const clearAllBtn = document.getElementById("clearAllBtn");
+            const charCount = document.getElementById("charCount");
+
+            let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+            function saveNotes(){
+                localStorage.setItem("notes", JSON.stringify(notes));
+            }
+
+            function displayNotes(){
+                const q = (searchInput.value || '').toLowerCase();
+                notesContainer.innerHTML = "";
+                const filtered = notes.filter(n => n.toLowerCase().includes(q));
+                filtered.forEach(function(note,index){
+                    let noteDiv = document.createElement("div");
+                    noteDiv.className = "note";
+                    noteDiv.innerHTML = `
+                      <p>${note}</p>
+                    <button class="deleteBtn">Delete</button>
+                    `;
+                    // attach delete handler capturing the correct index in original notes array
+                    const originalIndex = notes.indexOf(note);
+                    noteDiv.querySelector('.deleteBtn').addEventListener('click', () => deleteNote(originalIndex));
+                    notesContainer.appendChild(noteDiv);
+                });
+            }
+
+            addBtn.addEventListener("click", function(){
+                let noteText = noteInput.value.trim();
+                if(noteText === ""){
+                    alert("Please write a note before adding.");
+                    return;
+                }
+                notes.push(noteText);
+                saveNotes();
+                noteInput.value = "";
+                charCount.textContent = '0';
+                displayNotes();
+            });
+
+            function deleteNote(index){
+                if (!confirm('Delete this note?')) return;
+                notes.splice(index,1);
+                saveNotes();
+                displayNotes();
+            }
+
+            clearAllBtn.addEventListener('click', () => {
+                if (!confirm('Clear all notes?')) return;
+                notes = [];
+                saveNotes();
+                displayNotes();
+            });
+
+            searchInput.addEventListener('input', displayNotes);
+
+            noteInput.addEventListener('input', () => {
+                charCount.textContent = noteInput.value.length;
+            });
+
+            // initial render
+            displayNotes();
+        </script>
+    </body>
+</html>
